@@ -2,7 +2,7 @@
 
 An interactive Python application that extracts useful vocabulary from English texts, filters words by CEFR levels, retrieves definitions, and automates flashcard creation for Anki.
 
-📄 **[Read Full Project Report](./REPORT_ZAVISTOVSKYI_ARTUR.pdf)**
+📄 **[Read Full Project Report](./REPORT.pdf)**
 
 ---
 
@@ -64,3 +64,6 @@ streamlit run app.py
 
 Developed as a Final Project for the "Introduction to Computing for the Social 
 Sciences" course at the University of Konstanz (2026).
+
+
+All references written in the end of report.
