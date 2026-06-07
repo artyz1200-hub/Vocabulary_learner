@@ -61,9 +61,6 @@ streamlit run app.py
 .
 
 
-
-Developed as a Final Project for the "Introduction to Computing for the Social 
-Sciences" course at the University of Konstanz (2026).
-
+made by Artur Zavistovskyi
 
 All references written in the end of report.
