@@ -1,0 +1,239 @@
+/* A page of squared paper. Black marker: the words. Printed strips: what the app says. Blue pen: the speaker.
+   Paper colour of a card = level of the word. Red is kept for a human correction. */
+@font-face { font-family: "Hand"; src: url(../fonts/covered-by-your-grace.woff) format("woff"); font-display: block; }
+@font-face { font-family: "Print"; src: url(../fonts/special-gothic.woff) format("woff"); font-weight: 400 700; font-stretch: 75% 100%; font-display: block; }
+
+:root {
+  --page: #eef2f7; --grid: #d3deeb; --pen: #1e3c96; --soft: #3f5390; --ink: #14201b;
+  --u: min(100vw / 1920, 100vh / 1080);
+  --tiny: max(14px, calc(22 * var(--u)));
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body, .page { background-color: var(--page); background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: calc(48 * var(--u)) calc(48 * var(--u)); }
+body { color: var(--pen); font: 400 calc(50 * var(--u))/1.1 "Hand", "Segoe Print", cursive; -webkit-tap-highlight-color: transparent; }
+h1, h2, p, ol, ul, dl { margin: 0; padding: 0; font-weight: 400; }
+ol, ul { list-style: none; }
+:focus-visible { outline: 3px solid var(--pen); outline-offset: 4px; }
+.touch { display: none; }
+@media (pointer: coarse) { .touch { display: inline; } .mouse { display: none; } }
+
+#deck, .scene, .full { position: absolute; inset: 0; width: 100%; height: 100%; }
+.scene { overflow: hidden; opacity: 0; visibility: hidden; transition: opacity .4s, visibility 0s .4s; user-select: none; -webkit-user-select: none; touch-action: pinch-zoom; }
+.scene.on { opacity: 1; visibility: visible; transition: opacity .4s; z-index: 1; }
+.scene.cut.on { transition: none; }
+.scene.handed .hero { visibility: hidden; }
+.scene.warm:not(.on) { visibility: visible; opacity: .004; transition: none; pointer-events: none; }
+.scene canvas { display: block; }
+.jump *, .jump *::before { transition: none !important; }
+
+/* on-N: visible at step N. late: only when the animation of the step has ended */
+[class*="on-"] { opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s .25s; }
+[data-step="0"] .on-0:not(.late), [data-step="1"] .on-1:not(.late), [data-step="2"] .on-2:not(.late),
+.done[data-step="0"] .on-0, .done[data-step="1"] .on-1, .done[data-step="2"] .on-2 { opacity: 1; visibility: visible; transition: opacity .3s; }
+/* strokes of the pen */
+.draw { fill: none; stroke: var(--pen); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 2; stroke-dashoffset: 1; }
+[data-step="0"] .on-0:not(.late) .draw, [data-step="1"] .on-1:not(.late) .draw, .done[data-step="0"] .on-0 .draw, .done[data-step="1"] .on-1 .draw, [data-step="2"] .on-2:not(.late) .draw, .sentence:not([class*="on-"]) .draw { stroke-dashoffset: 0; transition: stroke-dashoffset .7s .25s; }
+
+/* ------------------------------------------------------------ cards */
+.cards { position: absolute; inset: 0; }
+.card { position: absolute; left: 0; top: 0; aspect-ratio: 5 / 3; container-type: inline-size; }
+.card .shade { position: absolute; inset: 1% 0 -1%; border-radius: 1cqw; background: #24355c; opacity: .4; filter: blur(1.3cqw); }
+.card .flip { position: absolute; inset: 0; transform-style: preserve-3d; }
+.card .face { position: absolute; inset: 0; border-radius: .7cqw; color: var(--ink); overflow: hidden; backface-visibility: hidden; }
+.card .back { transform: rotateY(180deg); overflow: visible; }
+.card svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.word, .lv { font-family: "Hand", "Segoe Print", cursive; fill: var(--ink); }
+/* a strip of printed paper with two pieces of tape */
+.strip { position: absolute; padding: 1.5cqw 3cqw 1.7cqw; background: #fff; box-shadow: 0 .25cqw .9cqw rgba(36, 53, 92, .35); font: 500 5cqw/1.16 "Print", Arial, sans-serif; color: var(--ink); }
+.strip small { display: block; font-size: 3cqw; font-weight: 400; line-height: 1.25; }
+.strip::before, .strip::after { content: ""; position: absolute; width: 8cqw; height: 3.4cqw; background: rgba(246, 220, 136, .78); }
+.strip::before { left: -4cqw; top: -1cqw; transform: rotate(-38deg); } .strip::after { right: -4cqw; top: -1cqw; transform: rotate(34deg); }
+.strip.topic { left: 8%; top: 9%; transform: rotate(-1.6deg); }
+.strip.meaning { left: 6%; right: 6%; top: 42%; transform: rotate(1.1deg); }
+.strip.meaning span { opacity: 0; }
+
+/* ------------------------------------------------------------ scenes 1 and 7. Positions are counted from the middle of the screen */
+.s1-title { position: absolute; left: calc(50vw - 850 * var(--u)); top: calc(50vh - 468 * var(--u)); font-size: calc(214 * var(--u)); line-height: .92; transform: rotate(-3deg); transform-origin: 0 50%; }
+.under { position: relative; } .under svg { position: absolute; left: -2%; bottom: -.12em; width: 106%; height: .2em; overflow: visible; } .under .draw { stroke-width: 6; }
+.sentence { position: absolute; left: calc(50vw - 850 * var(--u)); top: calc(50vh - 478 * var(--u)); width: calc(1130 * var(--u)); font-size: calc(92 * var(--u)); line-height: 1.02; transform: rotate(-1.2deg); }
+.sentence b { position: relative; font-weight: 400; white-space: nowrap; } .sentence svg { position: absolute; left: -17%; top: -14%; width: 134%; height: 128%; overflow: visible; } .sentence .draw { stroke-width: 4; vector-effect: none; }
+.say { position: absolute; left: calc(50vw + 214 * var(--u)); top: calc(50vh - 116 * var(--u)); font-size: calc(132 * var(--u)); line-height: .92; transform: rotate(3deg); white-space: nowrap; }
+.arrow { position: absolute; left: calc(50vw + 182 * var(--u)); top: calc(50vh + 146 * var(--u)); width: calc(290 * var(--u)); height: calc(174 * var(--u)); overflow: visible; }
+.tiny { position: absolute; right: calc(84 * var(--u)); top: calc(26 * var(--u)); text-align: right; font-size: var(--tiny); line-height: 1.2; color: var(--soft); }
+.sea { overflow: visible; pointer-events: none; } .sea path { stroke: var(--pen); stroke-linecap: round; fill: none; } .sea .deep { stroke: none; fill: #d5e3f5; fill-opacity: .9; }
+
+/* ------------------------------------------------------------ scene 4 */
+.s4-all { position: absolute; left: calc(50vw - 850 * var(--u)); top: calc(50vh - 500 * var(--u)); transform: rotate(-1.2deg); transform-origin: 0 0; }
+.s4-all h2 { font-size: calc(136 * var(--u)); line-height: .95; } .s4-all p { font-size: calc(50 * var(--u)); color: var(--soft); }
+.s4-half { position: absolute; left: calc(50vw - 860 * var(--u)); top: calc(50vh - 488 * var(--u)); transform: rotate(-3deg); }
+.s4-half h2 { font-size: calc(110 * var(--u)); line-height: .92; } .s4-half p { font-size: calc(54 * var(--u)); color: var(--soft); }
+.s4-arrow { position: absolute; left: calc(50vw - 256 * var(--u)); top: calc(50vh - 452 * var(--u)); width: calc(190 * var(--u)); height: calc(124 * var(--u)); overflow: visible; }
+.s4-hint { position: absolute; white-space: nowrap; left: calc(50vw + 330 * var(--u)); top: calc(50vh - 420 * var(--u)); font-size: calc(50 * var(--u)); color: var(--soft); transform: rotate(2.5deg); }
+.levels li { position: absolute; text-align: center; font-size: max(17px, calc(50 * var(--u))); line-height: .95; color: var(--soft); }
+.levels b { display: block; font-weight: 400; font-size: max(27px, calc(92 * var(--u))); line-height: .86; color: var(--pen); }
+.lens { position: absolute; left: 0; top: 0; aspect-ratio: 5 / 3; border-radius: 3px; box-shadow: 0 .12em .5em rgba(36, 53, 92, .5); cursor: default; }
+.lens svg { width: 100%; height: 100%; display: block; }
+.mark { pointer-events: none; } .mark path { fill: none; stroke: var(--pen); stroke-width: max(2.5px, calc(5 * var(--u))); stroke-linecap: round; }
+
+/* ------------------------------------------------------------ things the viewer can press */
+.pen-button, .harder, .save, .chips button, .piles button { border: 0; background: none; padding: 0; color: var(--pen); font: inherit; cursor: pointer; }
+.pen-button { border: calc(5 * var(--u)) solid var(--pen); border-radius: 48% 5% 44% 6% / 9% 46% 8% 52%; padding: calc(8 * var(--u)) calc(34 * var(--u)) calc(4 * var(--u)); font-size: calc(72 * var(--u)); line-height: 1; white-space: nowrap; }
+.pen-button:hover { background: rgba(30, 60, 150, .09); }
+.harder { position: relative; padding-left: 1.05em; white-space: nowrap; }
+.harder::before { content: ""; position: absolute; left: 0; top: .12em; width: .72em; height: .7em; border: .07em solid var(--pen); border-radius: 12% 5% 14% 4%; transform: rotate(-3deg); }
+.harder[aria-pressed="true"]::after { content: ""; position: absolute; left: .26em; top: -.2em; width: .34em; height: .8em; border: solid var(--pen); border-width: 0 .11em .11em 0; transform: rotate(40deg); }
+.cards { pointer-events: none; } .card[role="button"] { cursor: pointer; pointer-events: auto; }
+.strip.only { left: 5%; right: 5%; top: 9%; transform: rotate(-1deg); } .strip.only p { margin-top: .2em; } .of { position: absolute; right: 7%; bottom: 7%; font: 400 12cqw/1 "Hand", cursive; transform: rotate(-3deg); }
+.ring { position: absolute; left: -14%; top: -14%; width: 128%; height: 124%; overflow: visible; opacity: 0; } .ring path { fill: none; stroke: var(--pen); stroke-width: 5; stroke-linecap: round; }
+
+/* ------------------------------------------------------------ scene 2 */
+.s2-head { position: absolute; left: calc(50vw - 850 * var(--u)); top: calc(50vh - 500 * var(--u)); font-size: calc(132 * var(--u)); line-height: .92; transform: rotate(-2.5deg); }
+.clip { position: absolute; left: calc(50vw - 700 * var(--u)); top: calc(50vh - 190 * var(--u)); width: calc(1560 * var(--u)); padding: calc(26 * var(--u)) calc(70 * var(--u)) calc(44 * var(--u)); background: #fff; color: var(--ink); box-shadow: 0 calc(4 * var(--u)) calc(16 * var(--u)) rgba(36, 53, 92, .35); transform: rotate(1.2deg); font: 400 calc(72 * var(--u))/1.9 "Print", Arial, sans-serif; }
+.clip::before, .clip::after { content: ""; position: absolute; width: calc(150 * var(--u)); height: calc(46 * var(--u)); background: rgba(246, 220, 136, .85); top: calc(-20 * var(--u)); }
+.clip::before { left: calc(-60 * var(--u)); transform: rotate(-36deg); } .clip::after { right: calc(-56 * var(--u)); transform: rotate(33deg); }
+.clip span { white-space: nowrap; }
+.trail { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; } .trail path { fill: none; stroke: var(--pen); stroke-width: max(2.4px, calc(5 * var(--u))); stroke-linecap: round; stroke-linejoin: round; }
+.s2-after { position: absolute; right: calc(50vw - 850 * var(--u)); top: calc(50vh + 300 * var(--u)); font-size: calc(84 * var(--u)); line-height: .98; transform: rotate(-2deg); }
+.s2-key, .s6-key, .s9-key, .s11-key { font-size: max(15px, calc(32 * var(--u))); line-height: 1.1; color: var(--soft); }
+.s2-key { position: absolute; left: calc(50vw - 850 * var(--u)); top: calc(50vh + 456 * var(--u)); }
+
+/* ------------------------------------------------------------ scene 3 */
+.s3-text { position: absolute; left: calc(50vw - 850 * var(--u)); top: calc(50vh - 478 * var(--u)); width: calc(1130 * var(--u)); font-size: calc(92 * var(--u)); line-height: 1.02; transform: rotate(-1.2deg); transform-origin: 0 0; }
+.s3-text span { position: relative; white-space: nowrap; } .s3-text svg { position: absolute; left: -6%; top: 34%; width: 112%; height: 34%; overflow: visible; }
+.s3-text path { fill: none; stroke: var(--pen); stroke-width: calc(7 * var(--u)); vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.s3-text svg { clip-path: inset(-60% 100% -60% 0); transition: clip-path .22s; } [data-step="1"] .s3-text svg, [data-step="2"] .s3-text svg { clip-path: inset(-60% -10% -60% -10%); }
+.s3-head { position: absolute; left: calc(50vw - 200 * var(--u)); top: calc(50vh + 60 * var(--u)); font-size: calc(140 * var(--u)); line-height: .92; transform: rotate(-3deg); }
+.s3-head.big { left: calc(50vw - 420 * var(--u)); top: calc(50vh - 20 * var(--u)); font-size: calc(214 * var(--u)); }
+.s3-end { position: absolute; left: calc(50vw - 700 * var(--u)); top: calc(50vh + 440 * var(--u)); font-size: calc(76 * var(--u)); line-height: 1; transform: rotate(-1.5deg); }
+
+/* ------------------------------------------------------------ scenes 5 and 6 */
+.s5-head, .s6-head { position: absolute; left: calc(50vw - 850 * var(--u)); top: calc(50vh - 500 * var(--u)); font-size: calc(126 * var(--u)); line-height: 1; transform: rotate(-1.4deg); transform-origin: 0 50%; white-space: nowrap; }
+.s5-head { font-size: calc(114 * var(--u)); top: calc(50vh - 512 * var(--u)); }
+.s5-count { position: absolute; left: calc(50vw - 800 * var(--u)); top: calc(50vh - 380 * var(--u)); font-size: calc(58 * var(--u)); color: var(--soft); transform: rotate(-1.4deg); }
+#s5 .harder { position: absolute; left: calc(50vw - 250 * var(--u)); top: calc(50vh - 398 * var(--u)); font-size: calc(58 * var(--u)); transform: rotate(-1.4deg); }
+.s5-hint { position: absolute; left: calc(50vw - 880 * var(--u)); top: calc(50vh + 80 * var(--u)); font-size: calc(46 * var(--u)); line-height: 1; color: var(--soft); transform: rotate(-4deg); }
+.piles { position: absolute; left: 0; right: 0; } .piles button { position: absolute; top: 0; text-align: center; line-height: 1; }
+.piles i { position: absolute; bottom: 100%; left: 14%; right: 14%; height: calc(var(--k) * var(--h)); background: repeating-linear-gradient(var(--paper) 0 calc(6 * var(--u)), #8795b3 calc(6 * var(--u)) calc(7.5 * var(--u))); box-shadow: 0 0 0 1px #8795b3; opacity: .4; }
+.piles .in i { opacity: 1; }
+.piles b { position: relative; display: inline-block; font-weight: 400; font-size: max(24px, calc(76 * var(--u))); line-height: .95; padding: .06em .3em 0; } .piles span { display: block; font-size: max(15px, calc(38 * var(--u))); line-height: .9; color: var(--soft); }
+.piles [aria-checked="true"] .ring { opacity: 1; }
+.csv { position: absolute; left: calc(50vw - 310 * var(--u)); top: calc(50vh - 300 * var(--u)); width: calc(1190 * var(--u)); padding: calc(26 * var(--u)) calc(44 * var(--u)); background: #fff; color: var(--ink); box-shadow: 0 calc(4 * var(--u)) calc(16 * var(--u)) rgba(36, 53, 92, .35); transform: rotate(1.3deg); font: 400 calc(38 * var(--u))/1.24 "Print", Arial, sans-serif; }
+.csv p { padding-left: 1.2em; text-indent: -1.2em; margin: .22em 0; }
+.s6-notes { position: absolute; left: calc(50vw + 60 * var(--u)); top: calc(50vh + 344 * var(--u)); font-size: calc(104 * var(--u)); line-height: 1; transform: rotate(-3deg); }
+.s6-key { position: absolute; left: calc(50vw - 850 * var(--u)); top: calc(50vh + 482 * var(--u)); }
+
+/* ------------------------------------------------------------ scene 8 */
+.s8-head { position: absolute; left: calc(50vw - 850 * var(--u)); top: calc(50vh - 484 * var(--u)); font-size: calc(146 * var(--u)); line-height: 1; transform: rotate(-1.4deg); transform-origin: 0 50%; white-space: nowrap; }
+.entry { position: absolute; left: calc(50vw - 840 * var(--u)); top: calc(50vh - 280 * var(--u)); width: calc(1300 * var(--u)); padding: calc(30 * var(--u)) calc(60 * var(--u)) calc(36 * var(--u)); background: #fff; color: var(--ink); box-shadow: 0 calc(4 * var(--u)) calc(16 * var(--u)) rgba(36, 53, 92, .35); transform: rotate(-.8deg); font: 400 calc(44 * var(--u))/1.2 "Print", Arial, sans-serif; }
+.entry-word { font-size: calc(84 * var(--u)); font-weight: 700; line-height: 1; } .entry-word i { font-size: .5em; font-weight: 400; font-style: normal; }
+.entry ol { counter-reset: n; } .entry li { position: relative; counter-increment: n; padding-left: 1.3em; margin: calc(24 * var(--u)) 0; } .entry li::before { content: counter(n); position: absolute; left: 0; font-weight: 700; }
+.more { padding-left: 1.3em; }
+.loop { position: absolute; left: -2.6%; top: -.24em; width: 105%; height: calc(100% + .44em); overflow: visible; } .loop .draw { stroke-width: 1.4; }
+.s8-mine { position: absolute; left: calc(50vw + 580 * var(--u)); top: calc(50vh + 50 * var(--u)); font-size: calc(110 * var(--u)); line-height: .92; transform: rotate(4deg); white-space: nowrap; }
+.s8-arrow { position: absolute; left: calc(50vw + 380 * var(--u)); top: calc(50vh - 70 * var(--u)); width: calc(250 * var(--u)); height: calc(117 * var(--u)); overflow: visible; }
+.s8-key { position: absolute; left: calc(50vw - 780 * var(--u)); top: calc(50vh + 400 * var(--u)); font-size: calc(52 * var(--u)); line-height: 1.05; color: var(--soft); transform: rotate(-.8deg); }
+
+/* ------------------------------------------------------------ scene 9 */
+.s9-head { position: absolute; left: calc(50vw - 850 * var(--u)); top: calc(50vh - 490 * var(--u)); font-size: calc(128 * var(--u)); line-height: 1; transform: rotate(-1.6deg); transform-origin: 0 50%; white-space: nowrap; }
+.strip.s9-now { left: 26%; top: 80%; min-width: 48%; transform: rotate(2deg); font-size: 5cqw; text-align: center; } .s9-now b { display: block; font-size: 9cqw; line-height: 1.05; }
+.restart { position: absolute; left: calc(50vw + 100 * var(--u)); top: calc(50vh - 280 * var(--u)); transform: rotate(-2deg); }
+.log { position: absolute; left: calc(50vw + 30 * var(--u)); top: calc(50vh - 130 * var(--u)); width: calc(860 * var(--u)); display: flex; flex-wrap: wrap; gap: calc(24 * var(--u)) calc(26 * var(--u)); }
+.log li { transform: rotate(var(--r)); padding: calc(10 * var(--u)) calc(26 * var(--u)) calc(14 * var(--u)); background: #fff; color: var(--ink); box-shadow: 0 calc(3 * var(--u)) calc(10 * var(--u)) rgba(36, 53, 92, .35); font: 500 calc(46 * var(--u))/1.05 "Print", Arial, sans-serif; } .log small { display: block; font-size: calc(24 * var(--u)); font-weight: 400; }
+.cells { position: absolute; overflow: visible; } .cells path { fill: none; stroke: var(--pen); stroke-width: 2; stroke-linecap: round; } .cells path:first-child { stroke: #8fa3cc; stroke-width: .8; }
+.s9-key { position: absolute; left: calc(50vw + 400 * var(--u)); top: calc(50vh - 340 * var(--u)); width: calc(500 * var(--u)); font-size: calc(54 * var(--u)); }
+
+/* ------------------------------------------------------------ scene 10: printed = shown in the project, pencil = open */
+.s10-a, .s10-b { position: absolute; top: calc(50vh - 480 * var(--u)); font-size: calc(112 * var(--u)); line-height: 1; white-space: nowrap; }
+.s10-a { left: calc(50vw - 860 * var(--u)); transform: rotate(-3deg); } .s10-b { left: calc(50vw + 50 * var(--u)); top: calc(50vh - 420 * var(--u)); font-size: calc(98 * var(--u)); transform: rotate(1.5deg); }
+.solid li { position: absolute; width: calc(760 * var(--u)); padding: calc(24 * var(--u)) calc(44 * var(--u)) calc(30 * var(--u)); font: 500 calc(52 * var(--u))/1.14 "Print", Arial, sans-serif; box-shadow: 0 calc(4 * var(--u)) calc(16 * var(--u)) rgba(36, 53, 92, .35); }
+.solid li::before, .solid li::after { width: calc(110 * var(--u)); height: calc(40 * var(--u)); top: calc(-12 * var(--u)); } .solid li::before { left: calc(-46 * var(--u)); } .solid li::after { right: calc(-46 * var(--u)); }
+.solid li:nth-child(1) { left: calc(50vw - 850 * var(--u)); top: calc(50vh - 290 * var(--u)); transform: rotate(-1.4deg); } .solid li:nth-child(2) { left: calc(50vw - 800 * var(--u)); top: calc(50vh - 60 * var(--u)); width: calc(620 * var(--u)); transform: rotate(1.8deg); } .solid li:nth-child(3) { left: calc(50vw - 860 * var(--u)); top: calc(50vh + 112 * var(--u)); transform: rotate(-.8deg); }
+.open li { position: absolute; padding: calc(18 * var(--u)) calc(36 * var(--u)) calc(10 * var(--u)); border: calc(4 * var(--u)) dashed #66749a; color: #56648a; font-size: calc(64 * var(--u)); line-height: 1; white-space: nowrap; }
+.open li:nth-child(1) { left: calc(50vw + 110 * var(--u)); top: calc(50vh - 220 * var(--u)); transform: rotate(2deg); } .open li:nth-child(2) { left: calc(50vw + 40 * var(--u)); top: calc(50vh - 60 * var(--u)); transform: rotate(-1.6deg); } .open li:nth-child(3) { left: calc(50vw + 140 * var(--u)); top: calc(50vh + 104 * var(--u)); transform: rotate(1.2deg); }
+.s10-gone { position: absolute; left: calc(50vw - 780 * var(--u)); top: calc(50vh + 372 * var(--u)); font-size: calc(66 * var(--u)); line-height: 1.05; transform: rotate(-1deg); }
+/* the word that is not in the list falls off the line */
+.s10-gone s { text-decoration: none; white-space: nowrap; } .s10-gone i { display: inline-block; font-style: normal; transition: transform .7s cubic-bezier(.55, 0, .9, .6) calc(1.4s + var(--d)); }
+[data-step="1"] .s10-gone i { transform: translate(var(--x), var(--fall, 1.02em)) rotate(var(--r)); }
+
+/* ------------------------------------------------------------ scene 11 */
+.s11-head { position: absolute; left: calc(50vw - 850 * var(--u)); top: calc(50vh - 500 * var(--u)); font-size: calc(118 * var(--u)); line-height: 1; transform: rotate(-2deg); transform-origin: 0 50%; }
+#s11 textarea { position: absolute; left: calc(50vw - 850 * var(--u)); top: calc(50vh - 340 * var(--u)); width: calc(850 * var(--u)); height: calc(350 * var(--u)); padding: calc(24 * var(--u)) calc(32 * var(--u)); resize: none; border: 0; border-radius: 0; background: #fff; color: var(--ink); box-shadow: 0 calc(4 * var(--u)) calc(16 * var(--u)) rgba(36, 53, 92, .35); font: 400 max(16px, calc(42 * var(--u)))/1.3 "Print", Arial, sans-serif; user-select: text; -webkit-user-select: text; }
+.s11-row { position: absolute; left: calc(50vw - 850 * var(--u)); top: calc(50vh + 44 * var(--u)); display: flex; align-items: center; gap: calc(36 * var(--u)); font-size: calc(58 * var(--u)); } .s11-row.two { top: calc(50vh + 164 * var(--u)); }
+.chips { display: flex; gap: calc(12 * var(--u)); } .chips button { width: calc(82 * var(--u)); height: calc(66 * var(--u)); background: var(--paper); color: var(--ink); box-shadow: 0 0 0 1px #8795b3; background: linear-gradient(rgba(238, 242, 247, .62) 0 0), var(--paper); transform: rotate(-2deg); } .chips button:nth-child(even) { transform: rotate(3deg); } .chips .in { background: var(--paper); } .chips [aria-checked="true"] { box-shadow: 0 0 0 calc(6 * var(--u)) var(--pen); }
+.s11-count { font-size: calc(54 * var(--u)); line-height: 1; max-width: calc(470 * var(--u)); }
+.save { position: absolute; left: calc(50vw - 840 * var(--u)); top: calc(50vh + 312 * var(--u)); font-size: calc(54 * var(--u)); text-decoration: underline; text-underline-offset: .12em; text-decoration-thickness: .06em; }
+.s11-key { position: absolute; left: calc(50vw - 840 * var(--u)); top: calc(50vh + 440 * var(--u)); font-size: calc(40 * var(--u)); }
+
+/* ------------------------------------------------------------ scenes 12 and 13 */
+.ink { cursor: crosshair; touch-action: none; }
+.card svg.red { overflow: visible; } .card .red path { fill: none; stroke: #c8202f; stroke-width: 7; stroke-linecap: round; stroke-dasharray: 1 2; stroke-dashoffset: 1; } .card .red text { font-family: "Hand", "Segoe Print", cursive; fill: #c8202f; }
+.s12-ask { position: absolute; left: calc(50vw + 250 * var(--u)); top: calc(50vh - 200 * var(--u)); font-size: calc(132 * var(--u)); line-height: .92; transform: rotate(3deg); white-space: nowrap; }
+.s12-head { position: absolute; left: calc(50vw - 850 * var(--u)); top: calc(50vh - 474 * var(--u)); font-size: calc(156 * var(--u)); line-height: .9; transform: rotate(-1.4deg); transform-origin: 0 50%; white-space: nowrap; pointer-events: none; }
+.s12-link { position: absolute; left: calc(50vw + 330 * var(--u)); top: calc(50vh - 110 * var(--u)); transform: rotate(2deg); } .s12-link a { color: var(--ink); text-decoration: none; font: 500 max(14px, calc(34 * var(--u)))/1.15 "Print", Arial, sans-serif; display: block; } .s12-link img { display: block; width: calc(330 * var(--u)); height: calc(330 * var(--u)); margin-bottom: calc(18 * var(--u)); box-shadow: 0 calc(4 * var(--u)) calc(16 * var(--u)) rgba(36, 53, 92, .35); }
+.s12-hint { position: absolute; left: calc(50vw - 700 * var(--u)); top: calc(50vh + 452 * var(--u)); font-size: calc(50 * var(--u)); color: var(--soft); pointer-events: none; }
+.s13-head { position: absolute; left: calc(50vw - 850 * var(--u)); top: calc(50vh - 480 * var(--u)); font-size: calc(150 * var(--u)); line-height: 1; transform: rotate(-3deg); }
+.credits { position: absolute; left: calc(50vw - 780 * var(--u)); top: calc(50vh - 280 * var(--u)); width: calc(1560 * var(--u)); } .credits div { display: grid; grid-template-columns: calc(360 * var(--u)) 1fr; align-items: baseline; margin-bottom: calc(26 * var(--u)); } .credits dt { font-size: calc(62 * var(--u)); line-height: 1; } .credits dd { margin: 0; color: var(--ink); font: 400 max(15px, calc(36 * var(--u)))/1.25 "Print", Arial, sans-serif; }
+.s13-key { position: absolute; left: calc(50vw - 780 * var(--u)); top: calc(50vh + 400 * var(--u)); font-size: var(--tiny); line-height: 1.3; color: var(--soft); } .s13-key a { color: inherit; }
+
+/* ------------------------------------------------------------ controls */
+#progress { position: fixed; z-index: 9; left: 0; right: 0; bottom: 0; display: flex; gap: 3px; height: 4px; }
+#progress a { flex: 1; background: rgba(30, 60, 150, .16); position: relative; }
+#progress a::after { content: ""; position: absolute; inset: -12px 0 0; }
+#progress a.done { background: rgba(30, 60, 150, .75); }
+#ask { position: fixed; z-index: 8; right: calc(22 * var(--u)); top: calc(18 * var(--u)); width: 32px; height: 32px; border: 0; background: none; color: var(--pen); font: 400 26px/1 "Hand", cursive; opacity: .7; cursor: pointer; }
+#ask:hover, #ask:focus-visible { opacity: 1; }
+#notes { position: fixed; z-index: 10; left: 0; right: 0; bottom: 4px; padding: calc(28 * var(--u)) calc(96 * var(--u)); background: #fff; color: var(--ink); border-top: 3px solid var(--pen); font: 400 max(16px, calc(30 * var(--u)))/1.4 "Print", Arial, sans-serif; max-height: 45vh; overflow: auto; }
+.note { display: none; }
+.sheet { position: fixed; z-index: 11; inset: 0; background: rgba(238, 242, 247, .97); color: var(--ink); padding: calc(60 * var(--u)) calc(96 * var(--u)); overflow: auto; font: 400 max(16px, calc(30 * var(--u)))/1.35 "Print", Arial, sans-serif; }
+#overview { display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(36 * var(--u)); align-content: center; }
+#overview button { background: none; border: 0; padding: 0; color: inherit; text-align: left; font: inherit; cursor: pointer; }
+#overview img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; margin-bottom: .5em; }
+#help { display: grid; place-content: center; }
+#help div { display: grid; grid-template-columns: 11em 1fr; padding: .3em 0; }
+#help dt { font-weight: 700; } #help dd { margin: 0; }
+
+/* ------------------------------------------------------------ phone held upright */
+@media screen and (max-aspect-ratio: 1/1) {
+  :root { --u: calc(100vw / 1080); }
+  body, .page { background-size: 6vw 6vw; }
+  #ask { display: none; }
+  .s1-title { left: 6vw; top: 6vh; font-size: 17vw; }
+  .sentence { left: 7vw; right: 6vw; width: auto; top: 8vh; font-size: 9.4vw; line-height: 1.05; }
+  .say { left: 22vw; top: 65vh; font-size: 14vw; }
+  .arrow { left: 4vw; top: 63vh; width: 17vw; height: 12vw; transform: rotate(62deg); }
+  .tiny { left: 7vw; right: 6vw; top: 2vh; text-align: left; }
+  .s4-all { left: 6vw; right: 5vw; top: 4.5vh; } .s4-all h2 { font-size: 14vw; } .s4-all p { font-size: 5.6vw; margin-top: .3em; }
+  .s4-half { left: 6vw; top: 4.5vh; } .s4-half h2 { font-size: 13vw; } .s4-half p { font-size: 6.4vw; }
+  .s4-arrow { display: none; }
+  .s4-hint { left: auto; right: 5vw; top: 19.5vh; font-size: 5.8vw; }
+  .lens .lv { display: none; }
+  .strip { font-size: 5.3cqw; } .strip small { font-size: 4cqw; } .strip.meaning { left: 4%; right: 4%; }
+  .pen-button { font-size: 9vw; padding: 1vw 4vw .4vw; border-width: 2.5px; }
+  .s2-head { left: 6vw; top: 5vh; font-size: 12.4vw; white-space: nowrap; } .clip { left: 5vw; width: 91vw; top: 25vh; padding: 3vw 5vw 6vw; font-size: 6.6vw; line-height: 2.05; } .s2-after { left: 8vw; right: auto; top: 80vh; font-size: 9vw; } .s2-key { left: 6vw; right: 6vw; top: 93vh; }
+  .s3-text { left: 7vw; right: 6vw; width: auto; top: 6vh; font-size: 9.4vw; line-height: 1.05; } .s3-head { left: 6vw; top: 50vh; font-size: 11.6vw; white-space: nowrap; } .s3-head.big { left: 7vw; top: 48vh; font-size: 15.5vw; } .s3-end { left: 6vw; top: 94.4vh; font-size: 7vw; } .s6-head { top: 4vh; }
+  .s5-head, .s6-head { left: 5vw; right: 4vw; top: 3vh; font-size: 12.2vw; line-height: .92; white-space: normal; } .s5-count { left: 6vw; top: 15.4vh; font-size: 6.4vw; } #s5 .harder { left: auto; right: 4vw; top: 15vh; font-size: 5.6vw; } .s5-hint { left: 6vw; top: 74.5vh; font-size: 5.6vw; } .s5-hint br { display: none; }
+  .csv { left: 5vw; width: 90vw; top: 49vh; padding: 3vw 4vw; font-size: 3.75vw; } .s6-notes { left: 12vw; top: 88vh; font-size: 11vw; } .s6-key { left: 6vw; right: 5vw; top: 94.5vh; }
+  .s8-head { left: 5vw; right: 4vw; top: 4vh; font-size: 13.5vw; line-height: .92; white-space: normal; } .entry { left: 4vw; width: 92vw; top: 24vh; padding: 4vw 5vw; font-size: 4.9vw; } .entry-word { font-size: 9vw; } .entry li { margin: 3.4vw 0; } .s8-mine { left: 34vw; top: 71vh; font-size: 12vw; } .s8-arrow { left: 14vw; top: 69vh; width: 17vw; height: 11vw; transform: rotate(62deg); } .s8-key { left: 6vw; right: 5vw; top: 86vh; font-size: 5.6vw; }
+  .s9-head { left: 5vw; right: 4vw; top: 4vh; font-size: 13vw; line-height: .92; white-space: normal; } .restart { left: 20vw; top: 54vh; } .log { left: 5vw; width: 91vw; top: 64vh; gap: 2.4vw; } .log li { font-size: 5vw; padding: 1vw 2.6vw 1.4vw; } .log small { font-size: 3.7vw; } .s9-key { left: 6vw; right: 5vw; width: auto; top: 70vh; font-size: 6.6vw; }
+  .s10-a { left: 5vw; top: 3vh; font-size: 11vw; } .s10-b { left: 5vw; top: 48vh; font-size: 10vw; } .solid li { font-size: 5.2vw; padding: 2.4vw 4vw 3vw; } .solid li:nth-child(1) { left: 6vw; top: 12vh; width: 84vw; } .solid li:nth-child(2) { left: 9vw; top: 24vh; width: 66vw; } .solid li:nth-child(3) { left: 5vw; top: 32.5vh; width: 88vw; }
+  .open li { font-size: 7vw; padding: 2vw 3vw 1vw; border-width: 2px; } .open li:nth-child(1) { left: 8vw; top: 57vh; } .open li:nth-child(2) { left: 5vw; top: 66vh; } .open li:nth-child(3) { left: 11vw; top: 75vh; } .s10-gone { --fall: 2.15em; left: 6vw; right: 5vw; top: 83.5vh; font-size: 6.4vw; }
+  .s11-head { left: 5vw; top: 2.5vh; font-size: 10.6vw; white-space: nowrap; } #s11 textarea { left: 5vw; width: 90vw; top: 10.5vh; height: 21vh; font-size: 16px; padding: 3vw 4vw; } .s11-row { left: 5vw; right: 4vw; top: 34vh; font-size: 5.6vw; gap: 3vw; } .s11-row.two { top: 40.5vh; } .chips { gap: 1.6vw; } .chips button { width: 8.8vw; height: 9vw; } .chips [aria-checked="true"] { box-shadow: 0 0 0 3px var(--pen); } .s11-count { font-size: 5.8vw; max-width: none; } .save { left: 6vw; top: 49vh; font-size: 6.4vw; } .s11-key { left: 6vw; right: 5vw; top: 90vh; font-size: 5.4vw; }
+  .s12-ask { left: 22vw; top: 56vh; font-size: 13.5vw; } .s12-head { left: 5vw; top: 4vh; font-size: 10.2vw; line-height: 1; } .s12-link { left: 27vw; top: 55vh; } .s12-link img { width: 46vw; height: 46vw; } .s12-hint { left: 7vw; top: 49vh; font-size: 5.4vw; white-space: nowrap; }
+  .s13-head { left: 6vw; top: 4vh; font-size: 16vw; } .credits { left: 6vw; right: 5vw; width: auto; top: 16vh; } .credits div { display: block; margin-bottom: 2.1vh; } .credits dt { font-size: 7vw; } .credits dd { font-size: 4vw; } .s13-key { left: 6vw; right: 5vw; top: 84vh; }
+  #overview { grid-template-columns: 1fr 1fr; align-content: start; } #help div { grid-template-columns: 9em 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .scene, .scene * { transition-duration: .2s !important; transition-delay: 0s !important; } }
+
+/* ------------------------------------------------------------ print: one finished scene on a page */
+@page { size: 1920px 1080px; margin: 0; }
+@media print {
+  :root { --u: 1px; }
+  html, body { height: auto; overflow: visible; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #deck { position: static; height: auto; }
+  .scene { position: relative; width: 1920px; height: 1080px; opacity: 1 !important; visibility: visible !important; break-after: page; break-inside: avoid; background: linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 48px 48px, linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 48px 48px, var(--page); }
+  .scene:last-of-type { break-after: auto; }
+  #progress, #ask, #notes, .sheet { display: none !important; }
+}

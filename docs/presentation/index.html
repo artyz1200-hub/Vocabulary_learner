@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One of these cards is wrong</title>
+<meta name="description" content="An app turns any English text into flashcards. One of its cards is wrong. A short visual talk.">
+<meta name="theme-color" content="#eef2f7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 9l25-3 2 17-25 3z' fill='%23f6dc88' stroke='%2314201b' stroke-width='2'/%3E%3Cpath d='M9 17l14-2' stroke='%2314201b' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="deck" aria-label="Presentation">
+
+<section class="scene" id="s1" aria-label="One of these cards is wrong">
+  <div class="cards"></div>
+  <h1 class="s1-title on-0">one of these<br>cards is <span class="under">wrong<svg viewBox="0 0 300 34" preserveAspectRatio="none" aria-hidden="true"><path class="draw" pathLength="1" d="M4 14C50 3 92 21 142 9S232 17 296 5M288 20C214 14 130 31 34 25"/></svg></span></h1>
+  <p class="sentence on-1 late"></p>
+  <h2 class="say on-1 late">so what's<br>on the back?</h2>
+  <svg class="arrow on-1 late" viewBox="0 0 300 180" aria-hidden="true"><path class="draw" pathLength="1" d="M286 20C240 96 150 138 26 122M66 88L24 122L70 154"/></svg>
+  <aside class="note" data-sec="35">An app made these five flashcards from one English sentence, and one of them is wrong. Look at this one: bank, and the sentence is about borrowing money. So what is on the back? Keep your guess.</aside>
+</section>
+
+<section class="scene" id="s2" aria-label="Every new word stops the story">
+  <h2 class="s2-head on-0">reading should<br>feel like this</h2>
+  <h2 class="s2-head on-1">but every new word<br>stops the story</h2>
+  <div class="clip"><p></p><svg class="trail" aria-hidden="true"><path/></svg></div>
+  <p class="s2-after on-1 late">look it up. write it down.<br>wait, where was i?</p>
+  <p class="s2-key on-1 late">a loop = a word at level B1 or harder. my own example text</p>
+  <aside class="note" data-sec="35">When I read in English, my eyes just run along the line. Then a new word comes: I stop, look it up, write it down and forget the story. Since school I wanted a small tool that does this part for me.</aside>
+</section>
+
+<section class="scene" id="s3" aria-label="A sentence becomes five cards">
+  <p class="s3-text"></p>
+  <h2 class="s3-head big on-0">can a program<br>do it for me?</h2>
+  <h2 class="s3-head on-1">it drops the words<br>that are too common</h2>
+  <div class="cards"></div>
+  <p class="s3-end on-2 late">what is left becomes cards</p>
+  <aside class="note" data-sec="30">So I made an app, and it gets one sentence. First it drops the very common words. The words that have a level in its list become cards. Here is our bank again.</aside>
+</section>
+
+<section class="scene" id="s4" aria-label="Every word that can become a card">
+  <canvas class="full" aria-hidden="true"></canvas>
+  <div class="s4-all on-0 late">
+    <h2><span data-n="total.cards|int"></span> words can end up on a card</h2>
+    <p>every little card is a real word. darker paper = harder word</p>
+  </div>
+  <div class="s4-half on-1 late">
+    <h2>more than half<br>are B1 or B2</h2>
+    <p><span data-n="total.middle_pct|%"></span>, to be exact</p>
+  </div>
+  <svg class="s4-arrow on-1 late" viewBox="0 0 200 130" aria-hidden="true"><path class="draw" pathLength="1" d="M8 34C70 4 140 24 168 108M130 84L169 112L188 66"/></svg>
+  <p class="s4-hint on-1 late"><span class="mouse">point at</span><span class="touch">tap</span> a pile to read a card</p>
+  <ol class="levels on-1 late"></ol>
+  <svg class="mark full on-1 late" aria-hidden="true"><path/></svg>
+  <div class="lens on-1 late" role="slider" tabindex="0" aria-label="Read the cards, use the arrow keys" aria-valuemin="1"></div>
+  <aside class="note" data-sec="45">Our card is one of about seven thousand eight hundred. Every word has a level, from A1 for beginners to C2. More than half of them are in the middle, at B1 and B2. Our bank is here, in the easiest pile.</aside>
+</section>
+
+<section class="scene" id="s5" aria-label="Pick your level, skip the rest">
+  <h2 class="s5-head">pick your level, skip the rest</h2>
+  <p class="s5-count" aria-live="polite"></p>
+  <button type="button" class="harder" aria-pressed="false">everything harder too</button>
+  <div class="piles" role="radiogroup" aria-label="Your level"></div>
+  <div class="cards"></div>
+  <p class="s5-hint">tap a card <br>to turn it over</p>
+  <aside class="note" data-sec="35">You do not need all these words. Tell the app your level, for example B1, and it shows only this level, or this level and everything harder. What is your level? I will show you some of your words.</aside>
+</section>
+
+<section class="scene" id="s6" aria-label="One article, seven cards, one file">
+  <h2 class="s6-head on-0">one article, seven cards</h2>
+  <h2 class="s6-head on-1">one file, and Anki does the rest</h2>
+  <div class="cards"></div>
+  <div class="csv" aria-label="The file for Anki"></div>
+  <p class="s6-notes on-1 late"></p>
+  <p class="s6-key">a BBC Future article about the Deaflympics, level B1. from my project report, figures 2 and 3</p>
+  <aside class="note" data-sec="30">This is the real example from my report: one article, level B1, seven cards. The app saves them as one small file. Anki, a free flashcard program, reads it, so I type nothing. So far it looks great.</aside>
+</section>
+
+<section class="scene" id="s7" aria-label="The back of the card">
+  <svg class="sea far full" aria-hidden="true"></svg>
+  <div class="cards"></div>
+  <svg class="sea near full" aria-hidden="true"></svg>
+  <p class="sentence"></p>
+  <h2 class="say on-0">ok, turn<br>it over</h2>
+  <h2 class="say on-1 late">money.<br>makes sense</h2>
+  <h2 class="say on-2 late">wait,<br>a river bank?!</h2>
+  <p class="tiny">uni course project, winter 2025/26. not developed further<br>real output of the app, simple mode. topic: Empath, meaning: WordNet 3.0</p>
+  <aside class="note" data-sec="45">Do you still have your guess? The topic is banking, money, payment, and that is right. Now the meaning: sloping land beside a body of water. The app put money and a river on the same card.</aside>
+</section>
+
+<section class="scene" id="s8" aria-label="It takes the first meaning, always">
+  <h2 class="s8-head on-0">why a river?</h2>
+  <h2 class="s8-head on-1">it takes the first one. always</h2>
+  <h2 class="s8-head on-2">it never reads my sentence</h2>
+  <div class="entry"><p class="entry-word">bank <i>noun</i></p>
+    <ol><li><svg class="loop on-1 on-2" viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"><path class="draw" pathLength="1" d="M12 16C50 3 150 1 189 12C205 24 203 80 187 90C150 100 50 101 11 91C-6 80 -4 20 14 11C40 5 80 5 112 7"/></svg></li><li></li><li></li><li></li></ol><p class="more"></p></div>
+  <p class="s8-mine on-2">i meant<br>this one!</p>
+  <svg class="s8-arrow on-2" viewBox="0 0 200 130" aria-hidden="true"><path class="draw" pathLength="1" d="M192 100C150 40 90 20 12 40M52 8L12 40L50 74"/></svg>
+  <p class="s8-key on-2"><span data-n="total.many_meanings|int"></span> of <span data-n="total.cards|int"></span> words have more than one meaning in WordNet.<br>how many cards are wrong? nobody has counted</p>
+  <aside class="note" data-sec="40">The dictionary has ten meanings for the noun bank, and the app always takes the first one. It does not read my sentence. Most words have more than one meaning, so this can happen again. How often, I did not count.</aside>
+</section>
+
+<section class="scene" id="s9" aria-label="Restart the app, get another topic">
+  <h2 class="s9-head on-0">what is this word about?</h2>
+  <h2 class="s9-head on-1">same word, same app, new answer</h2>
+  <h2 class="s9-head on-2"><span data-n="sample.changed|int"></span> of <span data-n="sample.n|int"></span> words changed their topic</h2>
+  <p class="strip s9-now"><small>topic</small><b></b></p>
+  <svg class="cells on-2" aria-hidden="true"><path/><path/></svg>
+  <div class="cards"></div>
+  <button type="button" class="restart pen-button on-0 on-1">restart the app</button>
+  <ol class="log on-0 on-1" aria-live="polite"></ol>
+  <p class="s9-key on-2 late">one square = one word, <span data-n="sample.starts|int"></span> starts of the app. a random sample from the <span data-n="sample.pool|int"></span> words that its topic list does not know. simple mode</p>
+  <aside class="note" data-sec="45">What is the word underpants about? The app says heroic, and after a restart it says alcohol. The word is not in its topic list, so it looks at eight words from every topic, and Python shuffles them at every start. I tested four hundred such words, and one hundred and seven changed their topic.</aside>
+</section>
+
+<section class="scene" id="s10" aria-label="What I know and what I do not know">
+  <h2 class="s10-a">this i can show you</h2>
+  <ul class="solid">
+    <li class="strip"><b data-n="total.cards|int"></b> words can get a level and a card</li>
+    <li class="strip">the file opens in Anki</li>
+    <li class="strip">bank is wrong. a topic can change after a restart</li>
+  </ul>
+  <h2 class="s10-b on-1">this nobody has checked</h2>
+  <ul class="open on-1">
+    <li>how many meanings are wrong?</li>
+    <li>does it help you learn faster?</li>
+    <li>are the word levels right?</li>
+  </ul>
+  <p class="s10-gone on-1">words outside the list, like <s>internet</s>, disappear without a message</p>
+  <aside class="note" data-sec="30">On the left are things I can show you in the project. On the right are open questions: I did not count wrong meanings, and I did not test the app with learners. And a word outside the list, like internet, disappears without a message.</aside>
+</section>
+
+<section class="scene" id="s11" aria-label="Now try your own text">
+  <h2 class="s11-head">now try your own text</h2>
+  <textarea aria-label="Your English text" spellcheck="false" maxlength="20000"></textarea>
+  <div class="s11-row"><div class="chips" role="radiogroup" aria-label="Your level"></div><button type="button" class="harder" aria-pressed="true">and harder</button></div>
+  <div class="s11-row two"><button type="button" class="make pen-button">make cards</button><p class="s11-count" aria-live="polite"></p></div>
+  <button type="button" class="save" hidden>save the file for Anki</button>
+  <p class="s11-key">works like the simple mode of the app. your text stays on this page</p>
+  <div class="cards"></div>
+  <aside class="note" data-sec="40">Now it is your turn: give me a sentence in English. This page uses the same word list and the same meanings as the app. Turn the cards over and look for a strange meaning.</aside>
+</section>
+
+<section class="scene" id="s12" aria-label="The app makes the card. You check it.">
+  <div class="cards"></div>
+  <canvas class="ink full" aria-hidden="true"></canvas>
+  <h2 class="s12-ask on-0">same card.<br>now you know<br>what to do</h2>
+  <h2 class="s12-head on-1">the app makes the card.<br>you check it</h2>
+  <div class="s12-link on-1 late"><a href="https://github.com/artyz1200-hub/Vocabulary_learner"><img src="img/qr.svg" alt="QR code with the link to the project"><span>github.com/artyz1200-hub/<br>Vocabulary_learner</span></a></div>
+  <p class="s12-hint on-1 late">the red pen is yours too: draw on the card</p>
+  <aside class="note" data-sec="35">Here is our first card again, and now you know how to fix it. Take a pen and write the meaning you need: a place that keeps your money. The app saves you the typing, and the last look is yours. Thank you.</aside>
+</section>
+
+<section class="scene" id="s13" aria-label="Credits">
+  <h2 class="s13-head">thanks to</h2>
+  <dl class="credits">
+    <div><dt>app and talk</dt><dd>Artur Zavistovskyi, MIT license</dd></div>
+    <div><dt>word levels</dt><dd>10.000 English Words CERF Labelled, Nezahat Korkmaz, Kaggle, Apache 2.0</dd></div>
+    <div><dt>meanings</dt><dd>WordNet 3.0, © 2006 Princeton University</dd></div>
+    <div><dt>topics</dt><dd>Empath, Ethan Fast, Binbin Chen, Michael Bernstein, MIT license</dd></div>
+    <div><dt>letters</dt><dd>Covered By Your Grace, Kimberly Geswein. Special Gothic, Alistair McCready. SIL Open Font License</dd></div>
+    <div><dt>tools</dt><dd>NLTK, pandas, Streamlit, Segno for the QR code</dd></div>
+  </dl>
+  <p class="s13-key">uni course project, Computing for the Social Sciences, University of Konstanz, winter 2025/26. not developed further.<br>the full license texts are in the file <a href="LICENSES.txt">LICENSES.txt</a></p>
+  <aside class="note" data-sec="10">These people made the word list, the dictionary, the topics and the letters. Thank you. Do you have any questions?</aside>
+</section>
+
+</main>
+
+<nav id="progress" aria-label="Scenes"></nav>
+<button id="ask" type="button" aria-label="Help">?</button>
+<div id="notes" hidden></div>
+<div id="overview" class="sheet" hidden></div>
+<div id="help" class="sheet" hidden>
+  <dl>
+    <div><dt>→ Space PageDown</dt><dd>next</dd></div>
+    <div><dt>← PageUp</dt><dd>back</dd></div>
+    <div><dt>F</dt><dd>full screen</dd></div>
+    <div><dt>O</dt><dd>all scenes</dd></div>
+    <div><dt>N</dt><dd>speaker notes</dd></div>
+    <div><dt>P</dt><dd>notes in a second window</dd></div>
+    <div><dt>?</dt><dd>this help</dd></div>
+  </dl>
+</div>
+
+<script src="js/core.js"></script>
+<script src="js/card.js"></script>
+<script src="js/scene-bank.js"></script>
+<script src="js/scene-table.js"></script>
+<script src="js/kit.js"></script>
+<script src="js/scene-words.js"></script>
+<script src="js/scene-cards.js"></script>
+<script src="js/scene-try.js"></script>
+<script src="js/start.js"></script>
+</body>
+</html>
